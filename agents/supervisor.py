@@ -32,7 +32,7 @@ class SupervisorAgent:
         )
         self._session_svc = InMemorySessionService()
         self._runner = Runner(
-            agent=pipeline,
+            node=pipeline,
             session_service=self._session_svc,
             app_name=_APP_NAME,
         )
@@ -53,6 +53,7 @@ class SupervisorAgent:
         updated = await self._session_svc.get_session(
             app_name=_APP_NAME, user_id="cli", session_id=session.id
         )
+        assert updated is not None, "Session disappeared after pipeline run"
         return self._assemble(user_prompt, updated.state)
 
     def _assemble(self, user_prompt: str, state: dict) -> str:

@@ -5,21 +5,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
 
 from agents.supervisor import SupervisorAgent
 
 load_dotenv()
 
 DEFAULT_MODEL = "gemini-2.5-flash"
-
-
-def _build_client() -> genai.Client:
-    api_key = os.environ.get("GOOGLE_API_KEY")
-    if not api_key:
-        print("Error: GOOGLE_API_KEY is not set. Add it to .env or export it.", file=sys.stderr)
-        sys.exit(1)
-    return genai.Client(api_key=api_key)
 
 
 def _save_report(report: str) -> Path:
@@ -39,9 +30,12 @@ def main() -> None:
     parser.add_argument("prompt", help='Natural-language campaign prompt, e.g. "Italian launch of the 2026 Mercedes electric car"')
     args = parser.parse_args()
 
+    if not os.environ.get("GOOGLE_API_KEY"):
+        print("Error: GOOGLE_API_KEY is not set. Add it to .env or export it.", file=sys.stderr)
+        sys.exit(1)
+
     model = os.environ.get("MODEL", DEFAULT_MODEL)
-    client = _build_client()
-    supervisor = SupervisorAgent(client, model)
+    supervisor = SupervisorAgent(model)
 
     report = supervisor.run(args.prompt)
 
