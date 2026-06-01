@@ -1,0 +1,26 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "python main.py \"$CAMPAIGN_PROMPT\""
+restartPolicyType = "never"
+
+[[deploy.envVars]]
+name = "CAMPAIGN_PROMPT"
+description = "Natural-language advertising campaign prompt"
+required = true
+
+[[deploy.envVars]]
+name = "GOOGLE_API_KEY"
+description = "Google AI Studio API key"
+required = true
+
+[[deploy.envVars]]
+name = "MODEL"
+description = "Gemini model override (default: gemini-2.5-flash)"
+required = false
+
+[[deploy.envVars]]
+name = "LOG_LEVEL"
+description = "Log level: DEBUG, INFO, WARNING (default: INFO)"
+required = false
